@@ -1,8 +1,8 @@
 # 隐私政策 · Privacy policy
 
-适用范围为 TapXiu 0.1.x 桌面应用。更新于 2026 年 12 月 25 日。
+适用于 TapXiu 0.1.x 和 0.2.0 桌面应用。更新于 2026 年 12 月 26 日。下文标注 0.2.0 的功能不适用于 0.1.x。
 
-**TapXiu 在你的设备上管理配置。** 使用本版无需注册 TapXiu 账户。应用不提供云同步，不向维护者上传配置、密钥、使用统计或崩溃报告，也不会为了核对配置向模型供应商发起推理请求。
+**TapXiu 在你的设备上管理配置。** 无需注册 TapXiu 账户。应用不提供云同步，不向维护者上传配置、密钥、使用统计或崩溃报告。核对本机配置不会调用模型。0.2.0 新增可选的供应商网络请求，部分请求会向你配置的服务发送密钥。
 
 ## 应用会读写什么
 
@@ -14,11 +14,28 @@
 | 备份、撤销和恢复 | 目标文件的快照及数据库副本 | 快照可能包含与 TapXiu 无关的客户端设置。恢复会还原整个文件。 |
 | 排查问题 | 时间、操作编号、客户端范围、动作、结果和可选耗时 | 本机日志与诊断报告。详细调试需主动开启，重启后关闭。 |
 
+## 0.2.0 的可选联网功能
+
+本地搜索、收藏、模型映射和预览切换不需要联网。使用下列功能前，请确认目标地址和密钥，查阅相应服务的数据保留及计费规则。服务可能收到你的 IP 地址和请求时间。TapXiu 不会在这些请求中附带项目代码、历史对话或客户端配置文件。
+
+| 功能 | 何时发出请求 | 目标服务收到什么 |
+| --- | --- | --- |
+| 供应商模型 | 确认获取或刷新列表时，可能分多页请求 | 主地址的模型列表请求和该配置的认证信息。 |
+| 余额查询 | 设置规则后手动刷新，或单独开启自动刷新后定期或进入相关页面时查询。失败后可能自动重试。 | 主地址同一站点的查询路径和密钥。规则和自动刷新默认关闭。 |
+| 网络延迟 | 手动检测单条或多条线路时 | 主地址或候选地址收到不带密钥的 HEAD 请求。 |
+| 密钥验证 | 确认验证后 | 主地址的模型列表接口先收到匿名请求，再根据响应收到携带密钥的请求。 |
+| 模型实测 | 明确确认可能产生费用后 | 主地址收到密钥、实际模型标识和固定短消息 `Reply OK.`。**供应商可能收费。** |
+
+在「设置 → 联网设置」可分别关闭模型列表、余额查询和接口测速。关闭模型列表也会禁止测速中的密钥验证。开启「离线模式」可阻止以上新请求，不影响 Claude Code、Codex CLI 或系统服务自行联网。取消或切换离线无法撤回已发出的请求。
+
+**关闭窗口后仍可能刷新余额。** 如果应用已收至托盘，已开启的自动刷新会继续运行。可在配置中关掉自动刷新，或从托盘选择「退出 TapXiu」。
+
 ## 存放与保留
 
 在「设置」里可以查看数据目录。Windows 普通安装版默认目录为 `%LOCALAPPDATA%\app.tapxiu.desktop`。Microsoft Store 版的实际文件可能由 Windows 重定向到应用专属目录。请保护整个目录以及原系统账户的凭据。
 
 - **配置和密钥**　SQLite 保存配置元数据、密钥引用及加密快照。配置名称、地址和备注等元数据可在本机读取，请勿把密钥写入这些字段。Windows 使用当前用户的 DPAPI。Linux 使用 Secret Service 保管本机保护密钥。密钥文件位于 `vault`。
+- **模型、测速与余额（0.2.0）**　模型列表查询结果和测速结果只在对应窗口或面板中显示。保存的模型、映射、候选地址和余额规则会进入本地数据库及其备份。应用通过 WebView 的本地存储缓存余额、单位、查询时间、未设上限标记及重试信息。余额数值未额外加密。缓存不保存原始响应、接口地址或密钥。选择「不查询」并保存会清除该配置的规则及对应缓存，单独关闭联网会保留缓存。
 - **备份**　每个客户端文件默认保留 30 份自动备份，可设置为 1 至 100 份。原始快照、手动备份和升级前副本单独管理。数据库每日副本保留最近 14 个本地日历日，在新副本创建成功后清理过期副本。
 - **运行日志**　`logs/events-v1.jsonl` 为本机明文文件。启动、记录或查看时清理超过 7 天的条目，最多保留 2,000 条、1 MiB。诊断报告额外包含应用版本、操作系统、处理器架构和筛选条件。导出到你选择的路径后不会自动发送或随日志清理。
 - **分享文件**　普通导出省略密钥，可能含有地址、备注及模型。需要携带密钥时使用密码加密导出。分享前请检查文件，不要把密码与文件放在一起发送。
@@ -36,6 +53,10 @@
 如需停止使用，先在恢复中心预览并恢复需要还原的客户端文件，确认无需回退后再退出应用，按需清理本机数据、导出文件及其副本。怀疑密钥泄露时，请到对应供应商处撤销或轮换密钥。一般隐私问题可在 [GitHub Issues](https://github.com/Nicholas2015/tapxiu-support/issues) 提交不含个人数据的说明。
 
 ## English summary
+
+This policy covers TapXiu 0.1.x and 0.2.0. In 0.2.0, optional model listings, balance queries, credential checks and model tests can send your API key to the configured provider. Latency checks send no key. A confirmed model test sends the selected model ID and the fixed prompt `Reply OK.` and may incur charges. These requests do not include your code or chat history.
+
+Balance auto-refresh is opt-in and can continue in the system tray. Balance values and retry information are cached locally without additional encryption. Remove the balance rule to clear its cache. Offline mode blocks new TapXiu provider requests. It cannot recall requests already sent or control other apps.
 
 TapXiu manages provider settings and credentials locally. The app does not send telemetry, crash reports, API keys or configuration files to the maintainers. It reads local client files and can import data from CC Switch or a file you choose. Applying a direct connection can write a plaintext secret to the target client's configuration. That client contacts the provider when you use it.
 
