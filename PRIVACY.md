@@ -1,6 +1,6 @@
 # 隐私政策 · Privacy policy
 
-适用于 TapXiu 0.1.x 和 0.2.0 桌面应用。更新于 2026 年 12 月 26 日。下文标注 0.2.0 的功能不适用于 0.1.x。
+适用于 TapXiu 0.1.x、0.2.0 和 0.3.0（含候选版）桌面应用。更新于 2026 年 12 月 26 日。下文标注版本的功能仅适用于该版本及后续版本。
 
 **TapXiu 在你的设备上管理配置。** 无需注册 TapXiu 账户。应用不提供云同步，不向维护者上传配置、密钥、使用统计或崩溃报告。核对本机配置不会调用模型。0.2.0 新增可选的供应商网络请求，部分请求会向你配置的服务发送密钥。
 
@@ -30,6 +30,18 @@
 
 **关闭窗口后仍可能刷新余额。** 如果应用已收至托盘，已开启的自动刷新会继续运行。可在配置中关掉自动刷新，或从托盘选择「退出 TapXiu」。
 
+## 本地代理（0.3.0）
+
+本地代理默认关闭。启动后只监听本机回环地址。接入的客户端会把模型请求经 TapXiu 发给所选供应商，可能包含提示词、对话历史、项目代码、图片、工具参数和执行结果。上游使用你选择的供应商密钥，可能产生费用。请在接入前确认供应商有权处理这些内容。
+
+自动故障转移默认关闭。单独授权后，符合所选模型条件的请求可能发送给你指定的备用供应商，适用各自的数据处理规则和费率。每个目标使用自己的密钥。授权和运行状态（线路顺序、模型 ID、失败次数、错误类别和冷却时间）仅保留在本机内存中，停止该客户端代理后失效。恢复验证使用符合条件的新请求，不额外发送对话内容进行探测。
+
+同协议请求正文原样转发。跨协议时，TapXiu 在本机内存中转换请求和回复，只发送转换支持的字段。转换到 Responses 或 Chat Completions 时请求设置 `store: false`，供应商仍可能按其服务条款处理数据。TapXiu 不代替客户端执行工具，也不会调用外部服务完成格式转换。
+
+手动接入时，TapXiu 不改写客户端配置。确认自动接管后，TapXiu 在本机加密备份原文件，把本机地址和临时令牌写入对应客户端配置。其他可读取该文件的程序也可能取得临时令牌。停止或退出时恢复原文件。文件被其他程序修改时，恢复可能暂停，需到恢复中心核对。发生中断时，恢复记录会保留到下次启动核对或手动处理。处理冲突时生成的加密备份可能含已失效的临时令牌，TapXiu 会阻止将该备份恢复为直连配置。
+
+TapXiu 不保存代理请求正文和响应内容。运行期间，代理在内存中持有所选密钥和每个客户端独立的临时令牌。复制令牌会写入系统剪贴板，剪贴板历史可能保留副本。持有有效令牌的本机程序可以调用对应配置。停止代理、开启离线模式或退出应用会使相关令牌失效，已发送的数据不能撤回。
+
 ## 存放与保留
 
 在「设置」里可以查看数据目录。Windows 普通安装版默认目录为 `%LOCALAPPDATA%\app.tapxiu.desktop`。Microsoft Store 版的实际文件可能由 Windows 重定向到应用专属目录。请保护整个目录以及原系统账户的凭据。
@@ -42,7 +54,7 @@
 
 ## 谁可能收到信息
 
-使用 Claude Code 或 Codex CLI 发起请求时，由对应客户端按实际生效的地址和凭据与供应商通信。请先检查目标域名及其隐私条款。TapXiu 不代理这些请求。
+直连时，Claude Code 或 Codex CLI 按实际生效的地址和凭据与供应商通信。启用本地代理并接入后，TapXiu 会将接入的请求转发给你选择的供应商。请先检查目标域名及其隐私条款。
 
 从 Microsoft Store 获取或更新应用时，微软按[微软隐私声明](https://privacy.microsoft.com/zh-cn/privacystatement)处理商店服务所需的数据。通过 GitHub 下载、提交 Issue、安装 WebView2 或使用系统包管理器时，相应服务会按其规则处理网络请求。公开 Issue 对其他人可见。请勿上传密钥、认证头、真实配置、数据库或备份。将导出文件放入同步目录时，所用同步服务也可能复制这些文件。
 
@@ -54,7 +66,11 @@
 
 ## English summary
 
-This policy covers TapXiu 0.1.x and 0.2.0. In 0.2.0, optional model listings, balance queries, credential checks and model tests can send your API key to the configured provider. Latency checks send no key. A confirmed model test sends the selected model ID and the fixed prompt `Reply OK.` and may incur charges. These requests do not include your code or chat history.
+This policy covers TapXiu 0.1.x, 0.2.0 and 0.3.0, including release candidates. Starting in 0.2.0, optional model listings, balance queries, credential checks and model tests can send your API key to the configured provider. Latency checks send no key. A confirmed model test sends the selected model ID and the fixed prompt `Reply OK.` and may incur charges. These requests do not include your code or chat history.
+
+Version 0.3.0 adds an optional local proxy. Requests can contain prompts, chat history, code, images, tool calls and results. TapXiu forwards them to the provider you choose using that provider’s key. If you authorize failover for a model, an eligible request may go to one of the backup providers you select. Each provider’s fees and data practices apply. Protocol conversion takes place in memory on your device. TapXiu does not save proxy request or response bodies.
+
+Local programs that obtain a valid session token can use the route. Clipboard history may retain copied tokens. With your approval, TapXiu can back up the client file and write a local address and temporary token to it. If another program changes the file, you may need to review it before restoration. Recovery records persist across interruptions. Encrypted snapshots can contain expired tokens. Stopping a route, switching offline or quitting invalidates the affected tokens.
 
 Balance auto-refresh is opt-in and can continue in the system tray. Balance values and retry information are cached locally without additional encryption. Remove the balance rule to clear its cache. Offline mode blocks new TapXiu provider requests. It cannot recall requests already sent or control other apps.
 
